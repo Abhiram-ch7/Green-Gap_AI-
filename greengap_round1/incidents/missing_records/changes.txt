@@ -1,0 +1,2 @@
+2026-12-20 09:15 dashboard colour theme updated
+2026-12-20 09:40 scanner-app release: field status renamed to shipment_status for new devices

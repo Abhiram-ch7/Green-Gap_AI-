@@ -1,0 +1,93 @@
+{
+  "incident": "permissions",
+  "result": {
+    "verdict": "real_incident",
+    "domain": "iam/storage",
+    "severity": "SEV2",
+    "root_cause": "IAM storage write role was removed from the svc-export service account at 2026-12-20 18:00, causing the tracking export job to receive a 403 PermissionDenied when attempting to write to the tracking-exports bucket at 02:10.",
+    "causal_chain": [
+      "IAM role 'storage write' removed from svc-export (2026-12-20 18:00)",
+      "Tracking export job scheduled to run (2026-12-21 02:10)",
+      "Job attempted to write to bucket 'tracking-exports' using svc-export token",
+      "Bucket rejected request with 403 PermissionDenied",
+      "Job marked as FAILED and alert fired"
+    ],
+    "timeline": [
+      "2026-12-20 18:00 - IAM change: storage write role removed from svc-export",
+      "2026-12-21 02:10 - Tracking export job runs, receives 403 PermissionDenied writing to tracking-exports bucket",
+      "2026-12-21 02:10 - Alert fired: tracking export job FAILED"
+    ],
+    "confidence": "high",
+    "claims": [
+      {
+        "text": "The 403 error is directly caused by the IAM role removal from svc-export",
+        "evidence": [
+          "E3",
+          "E4"
+        ]
+      },
+      {
+        "text": "The failure is deterministic, not transient, because the role has been removed",
+        "evidence": [
+          "E3",
+          "E4"
+        ]
+      },
+      {
+        "text": "The job will continue to fail until the IAM role is restored",
+        "evidence": [
+          "E3",
+          "E4"
+        ]
+      }
+    ],
+    "rejected_hypotheses": [
+      "Transient infrastructure/network issue - rejected because 403 is a deterministic authz failure, not a timeout or 5xx",
+      "Bucket policy or bucket deletion - rejected because the error specifically references the svc-export token, pointing to IAM-level denial rather than bucket-level policy"
+    ],
+    "missing_evidence": [
+      "Whether the IAM change was intentional or accidental",
+      "Whether other jobs using svc-export are also affected",
+      "Whether data from the failed export window can be recovered or re-exported",
+      "Who made the IAM change and why"
+    ]
+  },
+  "trace": [
+    {
+      "time": "23:46:15",
+      "thought": "Starting investigation of the tracking export job failure. First, I'll look at the available files to understand the system structure.",
+      "tool": "list_files",
+      "evidence_id": "E1",
+      "output": "changes.txt\njob.log\nsignal.txt"
+    },
+    {
+      "time": "23:46:15",
+      "thought": "Let me read all three files to understand the situation.",
+      "tool": "read_file",
+      "arg": "signal.txt",
+      "evidence_id": "E2",
+      "output": "2026-12-21 02:10 ALERT tracking export job FAILED\n"
+    },
+    {
+      "time": "23:46:16",
+      "thought": "Now let me read the job log to understand what happened.",
+      "tool": "read_file",
+      "arg": "job.log",
+      "evidence_id": "E3",
+      "output": "02:10 ERROR 403 PermissionDenied writing to bucket tracking-exports as svc-export token=***\n"
+    },
+    {
+      "time": "23:46:16",
+      "thought": "The job log shows a 403 PermissionDenied error when trying to write to the tracking-exports bucket. Let me check the changes file to see if there were any recent changes that could have caused this.",
+      "tool": "read_file",
+      "arg": "changes.txt",
+      "evidence_id": "E4",
+      "output": "2026-12-20 18:00 IAM: removed storage write role from svc-export\n"
+    }
+  ],
+  "usage": {
+    "model": "qwen/qwen3.8-27b",
+    "total_tokens": 2791,
+    "tool_calls": 4
+  }
+}

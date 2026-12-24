@@ -1,0 +1,102 @@
+{
+  "incident": "missing_records",
+  "result": {
+    "verdict": "real_incident",
+    "domain": "shipments_pipeline",
+    "severity": "SEV2",
+    "root_cause": "scanner-app release at 09:40 renamed field 'status' to 'shipment_status' for new devices. The pipeline's load step requires column 'status', so 650 records from new devices were rejected. The job incorrectly reported SUCCESS, masking the data loss.",
+    "causal_chain": [
+      "scanner-app release renamed 'status' \u2192 'shipment_status' for new devices (09:40)",
+      "Pipeline ingested 10000 records including ~650 from new devices with the renamed field (10:02)",
+      "Transform passed all 10000 records unchanged (10:05)",
+      "Load step rejected 650 records: missing required column 'status' (10:06)",
+      "Job marked SUCCESS despite rejections, masking the data loss (10:06)",
+      "Alert fired at 10:30 showing source=10000 vs destination=9350"
+    ],
+    "timeline": [
+      "2026-12-20 09:15 - Dashboard colour theme updated (irrelevant change)",
+      "2026-12-20 09:40 - scanner-app release: field 'status' renamed to 'shipment_status' for new devices",
+      "2026-12-20 10:02 - Pipeline ingest received 10000 records",
+      "2026-12-20 10:05 - Transform: in=10000, out=10000 (no loss)",
+      "2026-12-20 10:06 - Load: 650 records rejected (missing required column 'status'); job marked SUCCESS",
+      "2026-12-20 10:30 - Alert fired: source=10000, destination=9350"
+    ],
+    "confidence": "high",
+    "claims": [
+      {
+        "text": "The 650 rejected records were caused by the scanner-app field rename from 'status' to 'shipment_status'",
+        "evidence": [
+          "E3",
+          "E4"
+        ]
+      },
+      {
+        "text": "The job incorrectly reported SUCCESS despite rejecting 650 records, masking the data loss",
+        "evidence": [
+          "E3"
+        ]
+      },
+      {
+        "text": "The transform step did not cause any data loss",
+        "evidence": [
+          "E3"
+        ]
+      },
+      {
+        "text": "The dashboard colour theme change is unrelated to the incident",
+        "evidence": [
+          "E4"
+        ]
+      }
+    ],
+    "rejected_hypotheses": [
+      "Dashboard colour theme update caused the data loss - a UI theme change cannot affect data pipeline column names",
+      "Transform step dropped records - log shows in=10000, out=10000",
+      "Ingest failed to receive all records - log shows received=10000 as expected"
+    ],
+    "missing_evidence": [
+      "No confirmation of which specific devices are 'new devices' vs existing ones",
+      "No data on whether the 650 rejected records can be recovered or re-processed",
+      "No information on how long the scanner-app release has been rolling out (whether more records will be affected in subsequent runs)",
+      "No SLA or data completeness threshold documentation to confirm SEV level"
+    ]
+  },
+  "trace": [
+    {
+      "time": "23:50:00",
+      "thought": "Let me investigate this alert about the shipments pipeline. The signal shows source=10000, destination=9350, meaning 650 records were lost (6.5% data loss), but the job status is SUCCESS. Let me start by exploring the available files and data.",
+      "tool": "list_files",
+      "evidence_id": "E1",
+      "output": "changes.txt\npipeline.log\nsignal.txt"
+    },
+    {
+      "time": "23:50:00",
+      "thought": "Let me read all three files to understand the situation.",
+      "tool": "read_file",
+      "arg": "signal.txt",
+      "evidence_id": "E2",
+      "output": "2026-12-20 10:30 ALERT shipments pipeline: source=10000 destination=9350. Job status SUCCESS.\n"
+    },
+    {
+      "time": "23:50:00",
+      "thought": "Let me read the pipeline log and changes file.",
+      "tool": "read_file",
+      "arg": "pipeline.log",
+      "evidence_id": "E3",
+      "output": "10:02 ingest received=10000\n10:05 transform in=10000 out=10000\n10:06 load WARN rejected=650 reason=\"missing required column status\"\n10:06 job SUCCESS\n"
+    },
+    {
+      "time": "23:50:01",
+      "thought": "Now let me read the changes file to understand what changed.",
+      "tool": "read_file",
+      "arg": "changes.txt",
+      "evidence_id": "E4",
+      "output": "2026-12-20 09:15 dashboard colour theme updated\n2026-12-20 09:40 scanner-app release: field status renamed to shipment_status for new devices\n"
+    }
+  ],
+  "usage": {
+    "model": "qwen/qwen3.8-27b",
+    "total_tokens": 3752,
+    "tool_calls": 4
+  }
+}

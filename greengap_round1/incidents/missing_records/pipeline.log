@@ -1,0 +1,4 @@
+10:02 ingest received=10000
+10:05 transform in=10000 out=10000
+10:06 load WARN rejected=650 reason="missing required column status"
+10:06 job SUCCESS
