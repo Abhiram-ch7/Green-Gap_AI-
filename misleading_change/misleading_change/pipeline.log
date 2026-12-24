@@ -1,0 +1,5 @@
+11:00 ingest received=5000
+11:01 window WARN dropped_late=400 hub=CJB max_delay=41m allowed_lateness=10m
+11:02 transform in=4600 filtered=0 out=4600
+11:03 load written=4600 rejected=0
+11:03 job SUCCESS
