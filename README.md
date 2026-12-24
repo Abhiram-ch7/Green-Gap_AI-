@@ -74,9 +74,10 @@ To add an incident, create a folder with `signal.txt` and any text evidence file
 
 | Sample incident | Verdict | Tool calls | Tokens |
 |---|---|---|---|
-| missing_records | real_incident (expected) | 4 | 3752 |
-| permissions | real_incident (expected) | 4 | 2791 |
-| false_alarm | false_alarm (expected) | 4 | 2793 |
+| missing_records | real_incident | 4 | 3752 |
+| permissions | real_incident | 4 | 2791 |
+| false_alarm | false_alarm | 4 | 2793 |
+| misleading_change | real_incident, late scans| 5 | 4529 |
 
 ## Limitations
 - Synthetic local files only; no live platform connection.
