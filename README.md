@@ -78,9 +78,6 @@ To add an incident, create a folder with `signal.txt` and any text evidence file
 | permissions | real_incident (expected) | 4 | 2791 |
 | false_alarm | false_alarm (expected) | 4 | 2793 |
 
-An earlier version, using `openai/gpt-oss-120b`, wrongly called `missing_records` a false alarm without reading any file (1933 tokens, 0 tool calls). The file-reading check was added afterwards, and the successful runs use a different model.
-
-
 ## Limitations
 - Synthetic local files only; no live platform connection.
 - Three samples written by the team with AI help. This is not a measure of accuracy on hidden incidents.
